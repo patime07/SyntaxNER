@@ -2,7 +2,6 @@
 # subtree rate = the percentage of entities that form a complete subtree. 
 # An entity passes if exactly one of its tokens has its head outside the entity, and no token outside the entity has its head inside it. Report it for all entities and for entities of 3+ words (to compare with Jie & Lu)
 
-
 # tokens = [
 #     {"id": 1, "form": "سافر",      "tag": "O",     "feats": "feat1 | feat2 | token_type=baseword"},
 #     {"id": 2, "form": "ل+",        "tag": "B-LOC", "feats": "token_type=prc1"},
@@ -70,8 +69,7 @@ def glue_tokens(tokens):
             prefixes.append(token)   # we store the prefix to wait for the next baseword
     return words
 
-
-# Find the entities of one sentence, each entity = its type + its words.
+# Find the entities of a single sentence
 def find_entities(tokens):
     words = glue_tokens(tokens) 
 
@@ -90,7 +88,7 @@ def find_entities(tokens):
             # B- or an I- that doesn't continue anything (annotation error?) -> start a new entity
             entities.append({"type": tag[2:], "words": [word]})
         previous_tag = tag
-    return entities # returns a list of dictionnaries with entries "type" and "words"
+    return entities 
 
 # scheme = "copy": every token of an entity word belongs to the entity
 # scheme = "C":    a conjunction on the FIRST word of an entity is left out
@@ -99,14 +97,15 @@ def find_entities(tokens):
 # List the token ids of one entity.
 # scheme = "copy": all tokens of its words
 # scheme = "C":    leave out a conjunction on the first word example: و+ in ونايفة
-def get_token_ids(entity, scheme):
+def get_token_ids(entity, scheme): #will take one dictionnary from the find_entities(tokens) return
     token_ids = []
-    for word_number in range(len(entity["words"])):
-        for token in entity["words"][word_number]:
-            if scheme == "C" and word_number == 0 and is_conjunction(token):
+    for word_i in range(len(entity["words"])):
+        for token in entity["words"][word_i]:
+            if scheme == "C" and word_i == 0 and is_conjunction(token):
                 continue
             token_ids.append(token["id"])
     return token_ids
+
 
 # is the entity connected?
 # True if exactly ONE of its tokens has its head outside the entity

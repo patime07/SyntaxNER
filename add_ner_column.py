@@ -1,4 +1,6 @@
-# Read the tags file: one line per sentence, tags separated by spaces.
+import sys
+
+# Read the tags file: one line per sentence, tags separated by spaces
 def read_tags(tags_path):
     all_tags = []
     with open(tags_path, "r", encoding="utf-8") as tags_file:
@@ -47,11 +49,10 @@ def tag_sentence(sentence_block, tags):
     return "\n".join(output_lines)
 
 
-all_tags = read_tags("test_tags.txt")
-sentence_blocks = read_conll_sentences("test_parsed.conllu")
-
+all_tags = read_tags(sys.argv[1] + "_tags.txt")
+sentence_blocks = read_conll_sentences(sys.argv[1] + "_parsed.conllu")
 
 # blank line between sentences
-with open("test_parsed_tagged.conllu", "w", encoding="utf-8") as output_file:
+with open(sys.argv[1] + "_parsed_tagged.conllu", "w", encoding="utf-8") as output_file:
     for i in range(len(sentence_blocks)):
         output_file.write(tag_sentence(sentence_blocks[i], all_tags[i]) + "\n\n")

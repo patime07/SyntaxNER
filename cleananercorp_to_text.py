@@ -1,10 +1,11 @@
 from camel_tools.utils.dediac import dediac_ar   # type: ignore # removes Arabic diacritics
+import sys
 
-# return two parallel lists from the test file:
+# return two parallel lists from the whole corpus (test+train) file:
 #   all_words[i] = the words of sentence i
 #   all_tags[i]  = the NER tags of sentence i
-def read_testfile():
-    with open("corpus/cleananercorp_test.txt", "r", encoding="utf-8") as test_file:
+def read_corpus(file_path):
+    with open(file_path, "r", encoding="utf-8") as test_file:
         file_content = test_file.read()
         sentences = file_content.strip().split("\n\n") #sentence[i] is a block of "WORD TAG" lines.
 
@@ -45,16 +46,13 @@ def clean_sentences(all_words):
         cleaned_sentences.append(cleaned_words)
     return cleaned_sentences
 
-all_words, all_tags = read_testfile()
+all_words, all_tags = read_corpus(sys.argv[1])
 all_words = clean_sentences(all_words)
 
-# One cleaned sentence per line -> input for the parser
-with open("test_text.txt", "w", encoding="utf-8") as text_file:
+with open(sys.argv[2] + "_text.txt", "w", encoding="utf-8") as text_file:
     for words in all_words:
         text_file.write(" ".join(words) + "\n")
 
-
-# One line of tags per sentence, same order as test_text.txt
-with open("test_tags.txt", "w", encoding="utf-8") as tags_file:
+with open(sys.argv[2] + "_tags.txt", "w", encoding="utf-8") as tags_file:
     for tags in all_tags:
         tags_file.write(" ".join(tags) + "\n")
