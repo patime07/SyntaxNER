@@ -1,0 +1,9 @@
+# licensed LDC data - never publish
+LDC2010L01.tgz
+
+# cloned parser + venv (1.8 GB)
+camel_parser/
+
+# Python / macOS junk
+__pycache__/
+.DS_Store
