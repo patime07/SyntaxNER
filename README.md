@@ -60,6 +60,6 @@ This writes two files:
 ## Current results
 
 | | Entities | Connected | Failures | CONJ | OTHER |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Train | 12,534 | 99.0% | 125 | 55 | 70 |
 | Test | 3,009 | 98.9% | 34 | 12 | 22 |
