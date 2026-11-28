@@ -33,6 +33,7 @@ python text_to_conll_cli.py -f preprocessed_text -b calima-msa-s31 -d bert -m ca
 python text_to_conll_cli.py -f preprocessed_text -b calima-msa-s31 -d bert -m catib -i ../test_text.txt > ../test_parsed.conllu
 cd ..
 ```
+This writes `train_parsed.conllu` and `test_parsed.conllu`
 
 **Step 3: add the NER tags to the trees**
 
