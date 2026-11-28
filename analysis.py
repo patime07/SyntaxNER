@@ -1,16 +1,11 @@
-# I check to which extent NER spans form perfect subtrees and where misalignent happens
-# subtree rate = the percentage of entities that form a complete subtree. 
-# An entity passes if exactly one of its tokens has its head outside the entity, and no token outside the entity has its head inside it. Report it for all entities and for entities of 3+ words (to compare with Jie & Lu)
+import sys 
 
+# I check to which extent NER spans form perfect subtrees and where misalignent happens
 # tokens = [
-#     {"id": 1, "form": "سافر",      "tag": "O",     "feats": "feat1 | feat2 | token_type=baseword"},
-#     {"id": 2, "form": "ل+",        "tag": "B-LOC", "feats": "token_type=prc1"},
-#     {"id": 3, "form": "أفغانستان", "tag": "B-LOC", "feats": "token_type=baseword"},
-#     {"id": 4, "form": "مع",        "tag": "O",     "feats": "token_type=baseword"},
-#     {"id": 5, "form": "+ه",        "tag": "O",     "feats": "token_type=enc0"}]
+# {"id": 3, "form": "أفغانستان", "pos": "PROP", "tag": "B-LOC",
+#  "head": 2, "relation": "OBJ", "feats": "...|token_type=baseword"}
 
 def read_tagged_sentences(conll_path):
-
     with open(conll_path, "r", encoding="utf-8") as conll_file:
         file_content = conll_file.read()
 
@@ -45,13 +40,6 @@ def get_token_type(token):
          if feat.startswith("token_type="):
              return feat[len("token_type="):]
     return "baseword"
-
-# Return True if the token is a conjunction like و+ or ف+.
-def is_conjunction(token):
-    for feat in token["feats"].split("|"):
-        if feat == "ud=CCONJ":
-            return True
-    return False
 
 # stick the parser's tokens back to the original words
 def glue_tokens(tokens):
@@ -90,26 +78,16 @@ def find_entities(tokens):
         previous_tag = tag
     return entities 
 
-# scheme = "copy": every token of an entity word belongs to the entity
-# scheme = "C":    a conjunction on the FIRST word of an entity is left out
-# (e.g. ونايفة -> only نايفه is the entity, و+ is "C")
-
 # List the token ids of one entity.
-# scheme = "copy": all tokens of its words
-# scheme = "C":    leave out a conjunction on the first word example: و+ in ونايفة
-def get_token_ids(entity, scheme): #will take one dictionnary from the find_entities(tokens) return
+def get_token_ids(entity): #will take one dictionnary from the find_entities(tokens) return
     token_ids = []
-    for word_i in range(len(entity["words"])):
-        for token in entity["words"][word_i]:
-            if scheme == "C" and word_i == 0 and is_conjunction(token):
-                continue
+    for word in entity["words"]:
+        for token in word:
             token_ids.append(token["id"])
     return token_ids
 
-
 # is the entity connected?
-# True if exactly ONE of its tokens has its head outside the entity
-# (that token is the entity's head; all the others hang inside it).
+# entity has ONE head and all other entities hang inside it 
 def is_connected(tokens, token_ids):
     heads_outside = 0
     for token in tokens:
@@ -117,49 +95,67 @@ def is_connected(tokens, token_ids):
             heads_outside = heads_outside + 1
     return heads_outside == 1
 
-
-# is the entity a complete subtree?
-# Connected, AND no token outside the entity has its head inside it.
-def is_complete_subtree(tokens, token_ids):
-    if not is_connected(tokens, token_ids):
+# after manuall inspection, conjunctions seem to be contributing to most mismatches so we investigate the number of instances where conjunction is a problem
+def is_conjunction(token):
+    for feat in token["feats"].split("|"):
+        if feat == "ud=CCONJ":
+            return True 
         return False
-    for token in tokens:
-        if token["id"] not in token_ids and token["head"] in token_ids:
-            return False
-    return True
 
-# Count how many entities pass each check, print the rates,
-# and save the entities that are NOT connected to a file.
-def report(all_sentences, scheme, failures_path):
+# count how many entities pass each check, print the rates + 
+# save the entities that are NOT connected to a file.
+def report(all_sentences, output_path):
     total = 0
     connected = 0
-    complete = 0
-    failures_file = open(failures_path, "w", encoding="utf-8")
+    failures_file = open(output_path, "w", encoding="utf-8")
     for sentence_number in range(len(all_sentences)):
         tokens = all_sentences[sentence_number]
         for entity in find_entities(tokens):
-            token_ids = get_token_ids(entity, scheme)
+            token_ids = get_token_ids(entity)
             total = total + 1
-            if is_complete_subtree(tokens, token_ids):
-                complete = complete + 1
             if is_connected(tokens, token_ids):
                 connected = connected + 1
             else:
-                # Write each token of the failing entity as: form(id->head relation)
+                # failing example 
                 parts = []
                 for token in tokens:
                     if token["id"] in token_ids:
-                        parts.append(token["form"] + "(" + str(token["id"]) + "->"
-                                     + str(token["head"]) + " " + token["relation"] + ")")
-                failures_file.write("sentence " + str(sentence_number + 1) + " | "
-                                    + entity["type"] + " | " + " ".join(parts) + "\n")
+                        # e.g. أوباما(5->4 OBJ)
+                        parts.append(f"{token['form']}({token['id']}->{token['head']} {token['relation']})")
+                failures_file.write(f"sentence {sentence_number + 1} | {entity['type']} | {' '.join(parts)}\n")
+        
+    print(total, " entities")
+    print("connected: ", connected, "=", round(100 * connected / total, 1), "%")
+    
     failures_file.close()
 
-    print("Scheme:", scheme, "| entities:", total)
-    print("  connected:        ", connected, "=", round(100 * connected / total, 1), "%")
-    print("  complete subtree: ", complete, "=", round(100 * complete / total, 1), "%")
+# failed cases = conjunction failures CONJ vs OTHER
+def conjunction_report(all_sentences, name):
+    conj = 0
+    other = 0
+    with open("conjunction_" + name + ".txt", "w", encoding="utf-8") as output_file:
+        for sentence_number in range(len(all_sentences)):
+            tokens = all_sentences[sentence_number]
+            for entity in find_entities(tokens):
+                token_ids = get_token_ids(entity)
+                if is_connected(tokens, token_ids):
+                    continue   # it is not a failure
+                first_token = entity["words"][0][0]
+                # CONJ, once dropped forms a connected subtree
+                if is_conjunction(first_token) and is_connected(tokens, token_ids[1:]):
+                    label = "CONJ"
+                    conj = conj + 1
+                else:
+                    label = "OTHER"
+                    other = other + 1
+                # the entity's tokens, e.g. "و+ أميركا"
+                forms = []
+                for word in entity["words"]:
+                    for token in word:
+                        forms.append(token["form"])
+                output_file.write(f"{label}\tsentence {sentence_number + 1}\t{entity['type']}\t{' '.join(forms)}\n")
+    print("CONJ: ", conj, "vs OTHER: ", other, "CONJ % is :", round(conj/(conj+other) * 100,1), "%")
 
-
-all_sentences = read_tagged_sentences("test_parsed_tagged.conllu")
-report(all_sentences, "copy", "failures_copy.txt")
-report(all_sentences, "C", "failures_C.txt")
+name = sys.argv[1]
+report(read_tagged_sentences(name + "_parsed_tagged.conllu"), "failures_" + name + ".txt")
+conjunction_report(read_tagged_sentences(name + "_parsed_tagged.conllu"), name)

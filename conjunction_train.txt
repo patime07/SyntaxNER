@@ -1,0 +1,125 @@
+CONJ	sentence 23	LOC	و+ أميركا
+CONJ	sentence 54	LOC	و+ أميركا
+OTHER	sentence 86	LOC	جاوا الغربية
+OTHER	sentence 132	MISC	اميركي صهيوني
+OTHER	sentence 136	MISC	الاميركي الصهيوني
+OTHER	sentence 169	LOC	ليجازبي سيتي
+OTHER	sentence 202	PERS	حمد بن عيسي آل خليفة
+CONJ	sentence 228	MISC	و+ النيلوصحراويه
+OTHER	sentence 231	MISC	النيلو صحراوية
+OTHER	sentence 234	MISC	النيجر كونغويه
+OTHER	sentence 241	MISC	النيلو صحراوي
+OTHER	sentence 322	MISC	العربي الفلسطيني
+OTHER	sentence 388	PERS	الفونسو الثالث عشر
+OTHER	sentence 468	LOC	الكورية الشمالية
+CONJ	sentence 524	MISC	و+ البلنسيون
+OTHER	sentence 528	MISC	النمساوي الهنغاري المسيحي
+CONJ	sentence 552	LOC	و+ لبنان
+OTHER	sentence 558	ORG	مجلس الأمن القومي السعودي
+CONJ	sentence 585	MISC	ف+ الإيطاليون
+CONJ	sentence 631	ORG	و+ الكنيسة
+OTHER	sentence 638	MISC	النمساوية الهنغارية
+OTHER	sentence 660	MISC	الاميركي البريطاني
+CONJ	sentence 733	PERS	و+ جونيور
+OTHER	sentence 790	MISC	الكوري الشمالي
+OTHER	sentence 792	MISC	الكوري الشمالي
+OTHER	sentence 792	MISC	الكوري الشمالي
+CONJ	sentence 796	PERS	و+ كيم يونغ
+OTHER	sentence 842	MISC	الحرب العالمية اﻷولى
+CONJ	sentence 961	MISC	ف+ العربية
+CONJ	sentence 966	PERS	و+ جرجي باز
+CONJ	sentence 980	PERS	و+ العقاد
+CONJ	sentence 980	PERS	و+ الحكيم
+CONJ	sentence 1007	MISC	و+ الفلسطينيون
+CONJ	sentence 1009	ORG	و+ حزب الله
+OTHER	sentence 1009	MISC	إسلامي لبناني شيعي
+OTHER	sentence 1016	MISC	العربي الإسلامي
+OTHER	sentence 1017	MISC	العربي الإسلامي
+OTHER	sentence 1018	MISC	الإسلامية الشيعية
+OTHER	sentence 1018	MISC	إسلامية هامشية سنية
+CONJ	sentence 1019	ORG	ف+ المجلس الأعلى ل+ الثورة الإسلامية في العراق
+OTHER	sentence 1019	MISC	العراقيين الشيعة
+OTHER	sentence 1019	MISC	الإسلامية الشيعية
+OTHER	sentence 1027	MISC	الشيعي العراقي
+OTHER	sentence 1035	MISC	الشيعي العربي و+ الإسلامي
+OTHER	sentence 1093	ORG	الأمم المتحدة ل+ رعاية الطفولة
+OTHER	sentence 1117	MISC	الخليجية الفارسية
+CONJ	sentence 1137	PERS	ف+ إسماعيل
+CONJ	sentence 1146	MISC	و+ القحطانيون
+CONJ	sentence 1212	MISC	و+ العرب
+CONJ	sentence 1220	MISC	ف+ العرب
+CONJ	sentence 1250	PERS	ف+ محمد
+OTHER	sentence 1305	MISC	أميركية عراقية
+CONJ	sentence 1386	PERS	و+ ابو عبد الله
+CONJ	sentence 1389	PERS	و+ ابو عبد الله التركي
+CONJ	sentence 1394	PERS	و+ ابو عبد الله التركي
+CONJ	sentence 1395	PERS	و+ ابو عبد الله
+OTHER	sentence 1409	PERS	خالد الايرلندي
+CONJ	sentence 1417	PERS	و+ خالد
+OTHER	sentence 1554	ORG	العريس ل+ الكمبيوتر
+CONJ	sentence 1651	LOC	و+ الصين
+CONJ	sentence 1756	MISC	ف+ الأسد الببري
+CONJ	sentence 1883	PERS	و+ محمد المازم
+OTHER	sentence 1933	MISC	عربي إسلامي
+OTHER	sentence 1939	MISC	وي الشمالية
+OTHER	sentence 1942	MISC	عربا مسلمين
+OTHER	sentence 1950	MISC	العربي الصيني
+OTHER	sentence 1954	MISC	الإسلامية الصينية
+OTHER	sentence 1955	MISC	عربي إسلامي
+OTHER	sentence 1958	MISC	الإسلامية و+ غير الإسلامية الصينية
+OTHER	sentence 1971	MISC	عربيا إسلاميا
+OTHER	sentence 1991	PERS	عبدالله خوانغ تشيو رن
+OTHER	sentence 2001	MISC	العربية الإسلامية
+OTHER	sentence 2038	PERS	عباس الأول
+OTHER	sentence 2071	MISC	الإيراني الاسلامي
+CONJ	sentence 2127	LOC	و+ الصين
+CONJ	sentence 2133	LOC	ف+ الصين الشعبية
+CONJ	sentence 2136	LOC	و+ هونج كونج
+CONJ	sentence 2139	MISC	ف+ قطار القمة
+CONJ	sentence 2153	LOC	و+ كاولون
+CONJ	sentence 2191	MISC	و+ مهرجان وسط الخريف
+CONJ	sentence 2209	MISC	ف+ الطاويون
+CONJ	sentence 2210	MISC	و+ الطاوي
+CONJ	sentence 2233	LOC	و+ هونج كونج
+CONJ	sentence 2251	LOC	و+ لبنان
+CONJ	sentence 2276	ORG	و+ ويستهام
+OTHER	sentence 2416	MISC	الروسية التركية
+OTHER	sentence 2454	ORG	المجموعة الدولية ل+ مفاوضات الحد من الأسلحة متعددة الاطراف و+ اتفاقيات نزع السلاح
+OTHER	sentence 2562	PERS	المنصور قلاوون
+CONJ	sentence 2632	LOC	و+ اسرائيل
+OTHER	sentence 2672	MISC	مونديال السلة الأميركي
+OTHER	sentence 2680	ORG	الفجر ل+ الاوراق المالية
+OTHER	sentence 2684	ORG	دبي ل+ الاستثمار
+OTHER	sentence 2687	ORG	قطر القطري
+CONJ	sentence 2849	LOC	و+ الصين
+OTHER	sentence 2851	MISC	المصرية الأفريقية
+CONJ	sentence 2934	ORG	و+ جبهة الخلاص الوطني
+CONJ	sentence 2994	PERS	و+ كانديس جونسون
+CONJ	sentence 3040	PERS	و+ بوش
+OTHER	sentence 3107	MISC	أيلول 2001
+CONJ	sentence 3142	PERS	و+ فيدرر
+CONJ	sentence 3146	MISC	و+ التشيلي
+CONJ	sentence 3146	MISC	و+ التشيكي
+CONJ	sentence 3146	MISC	و+ الألماني
+OTHER	sentence 3182	PERS	حمد بن خليفة آل ثاني
+OTHER	sentence 3189	ORG	مجلس الأمن الدولي
+OTHER	sentence 3286	MISC	القمة العربية في بيروت عام 2002
+OTHER	sentence 3344	ORG	أوبرا و+ أصدقاء +ها
+CONJ	sentence 3455	ORG	ف+ الفريق الطنجي
+OTHER	sentence 3458	ORG	اولمبيك آسف +ي
+CONJ	sentence 3462	ORG	ف+ الفريق الصحراوي
+OTHER	sentence 3484	MISC	سنية عراقية
+OTHER	sentence 3489	LOC	كردستان العراق
+CONJ	sentence 3497	LOC	ف+ الأردن
+CONJ	sentence 3497	LOC	ف+ الجزائر
+OTHER	sentence 3556	PERS	بنديكيت السادس عشر
+CONJ	sentence 3754	PERS	و+ محمد منير
+OTHER	sentence 3764	MISC	ستار مايكر سمعنا صوت +ك
+OTHER	sentence 3771	ORG	المجلس التنفيذي في دبي
+CONJ	sentence 3801	ORG	ف+ الوحدة
+OTHER	sentence 3824	MISC	الكوري الجنوبي
+OTHER	sentence 3825	MISC	الكورية الجنوبية
+OTHER	sentence 3845	MISC	الكوري الجنوبي
+OTHER	sentence 3847	MISC	الكوري الجنوبي
+OTHER	sentence 3943	MISC	أوراق الدين الأوروبية متوسطة الأجل
+OTHER	sentence 3973	MISC	فيرون 4ر16
