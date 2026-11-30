@@ -42,7 +42,7 @@ This writes `train_parsed.conllu` and `test_parsed.conllu`
 Steps 3 and 4 take a second argument, the labeling scheme:
 
 - `copy`: every token copies its word's NER tag, so the و+ in وأوباما is `B-PERS`
-- `C`: a و+/ف+ attached to an entity word gets the label `C` and is left out of the entity, so only أوباما is `B-PERS`
+- `C`: a و+/ف+ on the **first** word of an entity gets the label `C` and is left out of the entity, so only أوباما is `B-PERS`. A conjunction inside an entity (صندوق الإيداع والتدبير) stays part of it.
 
 ```bash
 python add_ner_column.py train copy
@@ -76,17 +76,27 @@ python analysis.py all C
 
 ## Current results
 
-|       | Entities | Connected | Failures | CONJ | OTHER |
-| ----- | -------- | --------- | -------- | ---- | ----- |
-| Train | 12,534   | 99.0%     | 125      | 55   | 70    |
-| Test  | 3,009    | 98.9%     | 34       | 12   | 22    |
+Percentage of connected entities under each conjunction scheme. Numbers in parentheses are non-connected entities.
+
+| Scheme                       | Train (12,534)      | Test (3,009)        | All (15,543)        | All, >2 words (1,565) |
+| ---------------------------- | ------------------- | ------------------- | ------------------- | --------------------- |
+| Copy                         | 99.0 (125)          | 98.9 (34)           | 99.0 (159)          | 97.6                  |
+| C, all conjunctions          | 98.8 (153)          | 98.7 (40)           | 98.8 (193)          | 93.6                  |
+| **C, first word only** | **99.4** (70) | **99.3** (22) | **99.4** (92) | **98.1**        |
+
+- **Copy:** each conjunction clitic keeps its word's tag.
+- **C, all conjunctions:** every و+/ف+ in an entity is labeled `C`. This lowers the results, because in CATiB the conjunction heads the second conjunct, so removing it from inside a name (صندوق الإيداع والتدبير) splits the entity.
+- **C, first word only:** the scheme used by `add_ner_column.py` (`C` argument). It fixes all 55 train and 12 test conjunction failures.
+
+Under copy, 55 of the 125 train failures (44%) and 12 of the 34 test failures (35%) come from conjunctions (`conjunction_*.txt`).
 
 Entities longer than 2 words, whole corpus, compared with Jie & Lu (2019, Table 2):
 
-| Dataset | Connected |
-|---|---|
-| CleanANERCorp, Arabic (this repo) | 97.6% |
-| OntoNotes 5.0, English | 98.5% |
-| OntoNotes 5.0, Chinese | 92.9% |
-| SemEval 2010, Catalan | 100.0% |
-| SemEval 2010, Spanish | 100.0% |
+| Dataset                                              | Connected |
+| ---------------------------------------------------- | --------- |
+| CleanANERCorp, Arabic, C first word only (this repo) | 98.1%     |
+| CleanANERCorp, Arabic, copy (this repo)              | 97.6%     |
+| OntoNotes 5.0, English                               | 98.5%     |
+| OntoNotes 5.0, Chinese                               | 92.9%     |
+| SemEval 2010, Catalan                                | 100.0%    |
+| SemEval 2010, Spanish                                | 100.0%    |
