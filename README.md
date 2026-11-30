@@ -83,7 +83,6 @@ python analysis.py all C
 
 Entities longer than 2 words, whole corpus, compared with Jie & Lu (2019, Table 2):
 
-<<<<<<< HEAD
 | Dataset | Connected |
 |---|---|
 | CleanANERCorp, Arabic (this repo) | 97.6% |
@@ -91,12 +90,3 @@ Entities longer than 2 words, whole corpus, compared with Jie & Lu (2019, Table 
 | OntoNotes 5.0, Chinese | 92.9% |
 | SemEval 2010, Catalan | 100.0% |
 | SemEval 2010, Spanish | 100.0% |
-=======
-| Dataset                           | Entities | Connected |
-| --------------------------------- | -------- | --------- |
-| CleanANERCorp, Arabic (this repo) | 1,565    | 97.6%     |
-| OntoNotes 5.0, English            |          | 98.5%     |
-| OntoNotes 5.0, Chinese            |          | 92.9%     |
-| SemEval 2010, Catalan             |          | 100.0%    |
-| SemEval 2010, Spanish             |          | 100.0%    |
->>>>>>> c591a74 (updated the code files with C scheme vs copy scheme)
