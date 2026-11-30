@@ -73,10 +73,10 @@ python analysis.py all
 
 Entities longer than 2 words, whole corpus, compared with Jie & Lu (2019, Table 2):
 
-| Dataset | Entities | Connected |
-|---|---|---|
-| CleanANERCorp, Arabic (this repo) | 1,565 | 97.6% |
-| OntoNotes 5.0, English | | 98.5% |
-| OntoNotes 5.0, Chinese | | 92.9% |
-| SemEval 2010, Catalan | | 100.0% |
-| SemEval 2010, Spanish | | 100.0% |
+| Dataset | Connected |
+|---|---|
+| CleanANERCorp, Arabic (this repo) | 97.6% |
+| OntoNotes 5.0, English | 98.5% |
+| OntoNotes 5.0, Chinese | 92.9% |
+| SemEval 2010, Catalan | 100.0% |
+| SemEval 2010, Spanish | 100.0% |
