@@ -51,7 +51,7 @@ def tag_sentence(sentence_block, tags, scheme): #we add a scheme to decide on wh
         else:
             tag = tags[word_number + 1]      # prefix - belongs to the next word
             #tag a conjunction as C
-            if scheme == "C" and is_conjunction(columns) and tag != "O": #both entities inside and at the beginning of the entity
+            if scheme == "C" and is_conjunction(columns) and tag.startswith("B-"): #both entities inside and at the beginning of the entity
                 tag = "C"
         columns[3] = columns[3] + "+" + tag   
         output_lines.append("\t".join(columns))
