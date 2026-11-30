@@ -7,3 +7,10 @@ camel_parser/
 # Python / macOS junk
 __pycache__/
 .DS_Store
+
+# generated outputs - recreate with the scripts
+*_text.txt
+*_tags.txt
+failures_*.txt
+conjunction_*.txt
+*_parsed_tagged.conllu

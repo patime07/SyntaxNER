@@ -100,11 +100,26 @@ def is_conjunction(token):
     for feat in token["feats"].split("|"):
         if feat == "ud=CCONJ":
             return True 
-        return False
+    return False
+
+# Connected % for entities longer than 2 words (to compare with Jie & Lu paper)
+def long_entities_analysis(all_sentences):
+    total = 0
+    connected = 0
+    for tokens in all_sentences:
+        for entity in find_entities(tokens):
+            if len(entity["words"]) <= 2:
+                continue   # keep only entities of 3+ words
+            total = total + 1
+            if is_connected(tokens, get_token_ids(entity)):
+                connected = connected + 1
+    print("Entities longer than 2 words:", total)
+    print("connected:", connected, "=", round(100 * connected / total, 1), "%")
+
 
 # count how many entities pass each check, print the rates + 
 # save the entities that are NOT connected to a file.
-def report(all_sentences, output_path):
+def analysis(all_sentences, output_path):
     total = 0
     connected = 0
     failures_file = open(output_path, "w", encoding="utf-8")
@@ -130,7 +145,7 @@ def report(all_sentences, output_path):
     failures_file.close()
 
 # failed cases = conjunction failures CONJ vs OTHER
-def conjunction_report(all_sentences, name):
+def conjunction_analysis(all_sentences, name):
     conj = 0
     other = 0
     with open("conjunction_" + name + ".txt", "w", encoding="utf-8") as output_file:
@@ -157,5 +172,10 @@ def conjunction_report(all_sentences, name):
     print("CONJ: ", conj, "vs OTHER: ", other, "CONJ % is :", round(conj/(conj+other) * 100,1), "%")
 
 name = sys.argv[1]
-report(read_tagged_sentences(name + "_parsed_tagged.conllu"), "failures_" + name + ".txt")
-conjunction_report(read_tagged_sentences(name + "_parsed_tagged.conllu"), name)
+
+if name == "all": #3+ words on the whole corpus to contrast with Jie & Lu results
+    all_sentences = read_tagged_sentences("train_parsed_tagged.conllu") + read_tagged_sentences("test_parsed_tagged.conllu")
+    long_entities_analysis(all_sentences)
+else:
+    analysis(read_tagged_sentences(name + "_parsed_tagged.conllu"), "failures_" + name + ".txt")
+    conjunction_analysis(read_tagged_sentences(name + "_parsed_tagged.conllu"), name)
