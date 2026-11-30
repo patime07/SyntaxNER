@@ -41,6 +41,12 @@ def get_token_type(token):
              return feat[len("token_type="):]
     return "baseword"
 
+# Return the NER tag of a word from its baseword (not C)
+def get_word_tag(word):
+    for token in word:
+        if get_token_type(token) == "baseword":
+            return token["tag"]
+
 # stick the parser's tokens back to the original words
 def glue_tokens(tokens):
     words = []
@@ -60,14 +66,13 @@ def glue_tokens(tokens):
 # Find the entities of a single sentence
 def find_entities(tokens):
     words = glue_tokens(tokens) 
-
 #     ... [ {"id": 3, "form": "word", "tag": "I-PERS", ...} ],
 #     [ {"id": 4, "form": "و+", "tag": "B-PERS", ...}, {"id": 5, "form": "أوباما", "tag": "B-PERS", ...} ],
 #     [ {"id": 6, "form": "في", "tag": "O", ...} ], ...]
     entities = [] 
     previous_tag = "O"
     for word in words:
-        tag = word[0]["tag"]
+        tag = get_word_tag(word) #it accounts for the "C" label
         if tag == "O":
             pass   # not part of any entity
         elif tag.startswith("I-") and previous_tag[2:] == tag[2:]: # I- of the same type as the previous word -> continue that entity
@@ -83,6 +88,8 @@ def get_token_ids(entity): #will take one dictionnary from the find_entities(tok
     token_ids = []
     for word in entity["words"]:
         for token in word:
+            if token["tag"] == "C":
+                continue # skip the "C" entities as they are not part of the entity
             token_ids.append(token["id"])
     return token_ids
 
@@ -94,11 +101,11 @@ def is_connected(tokens, token_ids):
         if token["id"] in token_ids and token["head"] not in token_ids:
             heads_outside = heads_outside + 1
     return heads_outside == 1
-
+    
 # after manuall inspection, conjunctions seem to be contributing to most mismatches so we investigate the number of instances where conjunction is a problem
 def is_conjunction(token):
     for feat in token["feats"].split("|"):
-        if feat == "ud=CCONJ":
+        if feat == "ud=CCONJ" :
             return True 
     return False
 
@@ -115,7 +122,6 @@ def long_entities_analysis(all_sentences):
                 connected = connected + 1
     print("Entities longer than 2 words:", total)
     print("connected:", connected, "=", round(100 * connected / total, 1), "%")
-
 
 # count how many entities pass each check, print the rates + 
 # save the entities that are NOT connected to a file.
@@ -163,7 +169,7 @@ def conjunction_analysis(all_sentences, name):
                 else:
                     label = "OTHER"
                     other = other + 1
-                # the entity's tokens, e.g. "و+ أميركا"
+                # the entity's tokens for instance: "و+ أميركا"
                 forms = []
                 for word in entity["words"]:
                     for token in word:
@@ -171,11 +177,15 @@ def conjunction_analysis(all_sentences, name):
                 output_file.write(f"{label}\tsentence {sentence_number + 1}\t{entity['type']}\t{' '.join(forms)}\n")
     print("CONJ: ", conj, "vs OTHER: ", other, "CONJ % is :", round(conj/(conj+other) * 100,1), "%")
 
+# from terminal: python analysis.py train copy (or train C, all copy, all C)
 name = sys.argv[1]
+scheme = sys.argv[2]
 
-if name == "all": #3+ words on the whole corpus to contrast with Jie & Lu results
-    all_sentences = read_tagged_sentences("train_parsed_tagged.conllu") + read_tagged_sentences("test_parsed_tagged.conllu")
+if name == "all":
+    all_sentences = read_tagged_sentences("train_parsed_tagged_" + scheme + ".conllu") + read_tagged_sentences("test_parsed_tagged_" + scheme + ".conllu")
     long_entities_analysis(all_sentences)
 else:
-    analysis(read_tagged_sentences(name + "_parsed_tagged.conllu"), "failures_" + name + ".txt")
-    conjunction_analysis(read_tagged_sentences(name + "_parsed_tagged.conllu"), name)
+    sentences = read_tagged_sentences(name + "_parsed_tagged_" + scheme + ".conllu")
+    analysis(sentences, "failures_" + name + "_" + scheme + ".txt")
+    if scheme == "copy":
+        conjunction_analysis(sentences, name)

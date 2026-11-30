@@ -20,8 +20,16 @@ def get_token_type(columns):
             return feat[len("token_type="):]
     return "baseword"   # no token_type -> treat it as a normal word
 
+# needed for the "C" tag
+def is_conjunction(columns):
+    feats = columns[5]
+    for feat in feats.split("|"):
+        if feat == "ud=CCONJ" :
+            return True 
+    return False
+
 # NER tag of its word at the end of every token row of one sentence.
-def tag_sentence(sentence_block, tags):
+def tag_sentence(sentence_block, tags, scheme): #we add a scheme to decide on whether to include the conjunctions or exclude them NER tagging
 
     output_lines = []
     word_number = -1   # index of the last baseword we have seen
@@ -42,17 +50,22 @@ def tag_sentence(sentence_block, tags):
             tag = tags[word_number]          # suffix - belongs to the previous word
         else:
             tag = tags[word_number + 1]      # prefix - belongs to the next word
-
+            #tag a conjunction as C
+            if scheme == "C" and is_conjunction(columns) and tag != "O": #both entities inside and at the beginning of the entity
+                tag = "C"
         columns[3] = columns[3] + "+" + tag   
         output_lines.append("\t".join(columns))
 
     return "\n".join(output_lines)
 
 
-all_tags = read_tags(sys.argv[1] + "_tags.txt")
-sentence_blocks = read_conll_sentences(sys.argv[1] + "_parsed.conllu")
+name = sys.argv[1] #pass train or test
+scheme = sys.argv[2] #pass C or not
 
-# blank line between sentences
-with open(sys.argv[1] + "_parsed_tagged.conllu", "w", encoding="utf-8") as output_file:
+all_tags = read_tags(name + "_tags.txt")
+sentence_blocks = read_conll_sentences(name + "_parsed.conllu")
+
+# empty line between sentences
+with open(name + "_parsed_tagged_" + scheme + ".conllu", "w", encoding="utf-8") as output_file:
     for i in range(len(sentence_blocks)):
-        output_file.write(tag_sentence(sentence_blocks[i], all_tags[i]) + "\n\n")
+        output_file.write(tag_sentence(sentence_blocks[i], all_tags[i], scheme) + "\n\n")
