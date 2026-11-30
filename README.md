@@ -58,9 +58,25 @@ This writes two files:
 - `failures_train.txt`: every entity that is not connected, with each token shown as `form(id->head relation)`
 - `conjunction_train.txt`: the same entities, labeled `CONJ` (connected once the و+/ف+ is dropped) or `OTHER`
 
+To compare with Jie & Lu (2019), run the analysis on entities longer than 2 words over the whole corpus (train + test):
+
+```bash
+python analysis.py all
+```
+
 ## Current results
 
 | | Entities | Connected | Failures | CONJ | OTHER |
 |---|---|---|---|---|---|
 | Train | 12,534 | 99.0% | 125 | 55 | 70 |
 | Test | 3,009 | 98.9% | 34 | 12 | 22 |
+
+Entities longer than 2 words, whole corpus, compared with Jie & Lu (2019, Table 2):
+
+| Dataset | Entities | Connected |
+|---|---|---|
+| CleanANERCorp, Arabic (this repo) | 1,565 | 97.6% |
+| OntoNotes 5.0, English | | 98.5% |
+| OntoNotes 5.0, Chinese | | 92.9% |
+| SemEval 2010, Catalan | | 100.0% |
+| SemEval 2010, Spanish | | 100.0% |
