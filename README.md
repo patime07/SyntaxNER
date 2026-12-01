@@ -42,7 +42,7 @@ This writes `train_parsed.conllu` and `test_parsed.conllu`
 Steps 3 and 4 take a second argument, the labeling scheme:
 
 - `copy`: every token copies its word's NER tag, so the و+ in وأوباما is `B-PERS`
-- `C`: a و+/ف+ on the **first** word of an entity gets the label `C` and is left out of the entity, so only أوباما is `B-PERS`. A conjunction inside an entity (صندوق الإيداع والتدبير) stays part of it.
+- `C`: a و+/ف+ on the first word of an entity gets the label `C` and is left out of the entity, so only أوباما is `B-PERS`. A conjunction inside an entity stays part of it.
 
 ```bash
 python add_ner_column.py train copy
@@ -85,12 +85,12 @@ Percentage of connected entities under each conjunction scheme. Numbers in paren
 | **C, first word only** | **99.4** (70) | **99.3** (22) | **99.4** (92) | **98.1**        |
 
 - **Copy:** each conjunction clitic keeps its word's tag.
-- **C, all conjunctions:** every و+/ف+ in an entity is labeled `C`. This lowers the results, because in CATiB the conjunction heads the second conjunct, so removing it from inside a name (صندوق الإيداع والتدبير) splits the entity.
+- **C, all conjunctions:** every و+/ف+ in an entity is labeled `C`. This lowers the results, because removing the conjunction from inside a name splits the entity.
 - **C, first word only:** the scheme used by `add_ner_column.py` (`C` argument). It fixes all 55 train and 12 test conjunction failures.
 
 Under copy, 55 of the 125 train failures (44%) and 12 of the 34 test failures (35%) come from conjunctions (`conjunction_*.txt`).
 
-Entities longer than 2 words, whole corpus, compared with Jie & Lu (2019, Table 2):
+Entities longer than 2 words (whole corpus = train + test) compared with Jie & Lu (2019, Table 2):
 
 | Dataset                                              | Connected |
 | ---------------------------------------------------- | --------- |
