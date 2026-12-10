@@ -22,10 +22,14 @@ def get_token_type(columns):
 
 # needed for the "C" tag
 def is_conjunction(columns):
+    # UD parser output: the POS column (4th) is "CCONJ"
+    if columns[3] == "CCONJ":
+        return True
+    # CATiB parser output: the FEATS column has "ud=CCONJ"
     feats = columns[5]
     for feat in feats.split("|"):
-        if feat == "ud=CCONJ" :
-            return True 
+        if feat == "ud=CCONJ":
+            return True
     return False
 
 # NER tag of its word at the end of every token row of one sentence.

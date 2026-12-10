@@ -1,10 +1,6 @@
 import sys 
 
 # I check to which extent NER spans form perfect subtrees and where misalignent happens
-# tokens = [
-# {"id": 3, "form": "أفغانستان", "pos": "PROP", "tag": "B-LOC",
-#  "head": 2, "relation": "OBJ", "feats": "...|token_type=baseword"}
-
 def read_tagged_sentences(conll_path):
     with open(conll_path, "r", encoding="utf-8") as conll_file:
         file_content = conll_file.read()
@@ -31,8 +27,10 @@ def read_tagged_sentences(conll_path):
             }
             tokens.append(token)
         all_sentences.append(tokens)
-
     return all_sentences
+# tokens = [
+# {"id": 3, "form": "أفغانستان", "pos": "PROP", "tag": "B-LOC", "head": 2, "relation": "OBJ", "feats": "...|token_type=baseword"}
+
 
 # Return the token_type of a token: baseword, prc2 or enc0
 def get_token_type(token):
@@ -94,19 +92,23 @@ def get_token_ids(entity): #will take one dictionnary from the find_entities(tok
     return token_ids
 
 # is the entity connected?
-# entity has ONE head and all other entities hang inside it 
+# entity has ONE head and all other entities hang inside it
 def is_connected(tokens, token_ids):
     heads_outside = 0
     for token in tokens:
         if token["id"] in token_ids and token["head"] not in token_ids:
             heads_outside = heads_outside + 1
-    return heads_outside == 1
+    return heads_outside == 1 #True if exactly one head outisde the entity
     
-# after manuall inspection, conjunctions seem to be contributing to most mismatches so we investigate the number of instances where conjunction is a problem
+# after manual inspection, conjunctions seem to be contributing to most mismatches so we investigate the number of instances where conjunction is a problem
 def is_conjunction(token):
+    # UD parser output: the POS is "CCONJ"
+    if token["pos"] == "CCONJ":
+        return True
+    # CATiB parser output: the feats have "ud=CCONJ"
     for feat in token["feats"].split("|"):
-        if feat == "ud=CCONJ" :
-            return True 
+        if feat == "ud=CCONJ":
+            return True
     return False
 
 # Connected % for entities longer than 2 words (to compare with Jie & Lu paper)
@@ -124,7 +126,7 @@ def long_entities_analysis(all_sentences):
     print("connected:", connected, "=", round(100 * connected / total, 1), "%")
 
 # count how many entities pass each check, print the rates + 
-# save the entities that are NOT connected to a file.
+# save the entities that are NOT connected to file.
 def analysis(all_sentences, output_path):
     total = 0
     connected = 0
@@ -144,10 +146,8 @@ def analysis(all_sentences, output_path):
                         # e.g. أوباما(5->4 OBJ)
                         parts.append(f"{token['form']}({token['id']}->{token['head']} {token['relation']})")
                 failures_file.write(f"sentence {sentence_number + 1} | {entity['type']} | {' '.join(parts)}\n")
-        
     print(total, " entities")
     print("connected: ", connected, "=", round(100 * connected / total, 1), "%")
-    
     failures_file.close()
 
 # failed cases = conjunction failures CONJ vs OTHER

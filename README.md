@@ -13,7 +13,20 @@
    camel_data -p morphology-db-msa-s31 /path/to/LDC2010L01.tgz
    ```
 
-## How to run
+## Run everything (recommended)
+
+All settings are in `config.yaml`: the parser model (`catib` or `ud`), the corpus files, and the labeling schemes. Change a value, then run:
+
+```bash
+source camel_parser/venv/bin/activate
+python run_pipeline.py
+```
+
+This runs steps 1 to 4 below for train and test and for every scheme. Outputs go to `results/<parser model>/` (e.g. `results/ud/`), so runs with different parsers never overwrite each other. The printed results, with the date and the settings used, are saved in `results/<parser model>/summary.txt`.
+
+Parsing is slow, so an existing `<split>_parsed.conllu` in the output folder is reused. Set `reparse: true` in `config.yaml` to parse again.
+
+## How to run step by step
 
 Each command step runs once for `train` and once for `test`.
 

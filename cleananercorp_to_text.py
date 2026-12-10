@@ -1,58 +1,59 @@
 from camel_tools.utils.dediac import dediac_ar   # type: ignore # removes Arabic diacritics
+from camel_tools.utils.normalize import normalize_unicode  # standard Unicode forms
+from camel_tools.utils.charmap import CharMapper           # CAMeL's character cleaning
+from camel_tools.tokenizers.word import simple_word_tokenize  # splits off punctuation
 import sys
 
-# return two parallel lists from the whole corpus (test+train) file:
+arclean = CharMapper.builtin_mapper("arclean")
+
+# return two parallel lists from the whole corpus (test and train) file:
 #   all_words[i] = the words of sentence i
 #   all_tags[i]  = the NER tags of sentence i
 def read_corpus(file_path):
-    with open(file_path, "r", encoding="utf-8") as test_file:
-        file_content = test_file.read()
+    with open(file_path, "r", encoding="utf-8") as corpus_file:
+        file_content = corpus_file.read()
         sentences = file_content.strip().split("\n\n") #sentence[i] is a block of "WORD TAG" lines.
-
         all_words = []
         all_tags = []
-
         for sentence in sentences:
             words = []
             tags = []
-
             for line in sentence.split("\n"):
                 word_tag = line.split()
                 words.append(word_tag[0])
                 tags.append(word_tag[1])
-
             all_words.append(words)
             all_tags.append(tags)
 
     return all_words, all_tags
 
-def clean_word(word):
-    # Clean the word itself -> every word still matches its NER tag.
-    cleaned = dediac_ar(word)            # remove diacritics
-    cleaned = cleaned.replace("ـ", "")   # remove tatweel
-    cleaned = cleaned.replace("؛", "")   # remove Arabic semicolon
-    cleaned = cleaned.replace("–", "")   # remove en dash
-    # to not create an empty word.
-    if cleaned == "":
-        cleaned = word
+# split a word exactly like CamelParser's "-f text" mode does
+def parser_pieces(word):
+    cleaned = normalize_unicode(word) # unify Unicode forms
+    cleaned = dediac_ar(cleaned) # remove diacritics
+    cleaned = arclean(cleaned) # remove tatweel, map Arabic punctuation
+    cleaned = simple_word_tokenize(cleaned)
     return cleaned
 
-def clean_sentences(all_words):
-    cleaned_sentences = []
-    for words in all_words:
-        cleaned_words = []
-        for word in words:
-            cleaned_words.append(clean_word(word))
-        cleaned_sentences.append(cleaned_words)
-    return cleaned_sentences
+# a split word gives its tag to every piece
+def expand_tags(words,tags):
+    new_tags = []
+    for i in range(len(words)):
+        pieces = parser_pieces(words[i])
+        for piece in range(len(pieces)):
+            if piece > 0 and tags[i] != 'O':
+                new_tags.append("I-"+tags[i][2:]) # later pieces continue the entity
+            else:
+                new_tags.append(tags[i])
+    return new_tags
+
 
 all_words, all_tags = read_corpus(sys.argv[1])
-all_words = clean_sentences(all_words)
 
 with open(sys.argv[2] + "_text.txt", "w", encoding="utf-8") as text_file:
     for words in all_words:
         text_file.write(" ".join(words) + "\n")
 
 with open(sys.argv[2] + "_tags.txt", "w", encoding="utf-8") as tags_file:
-    for tags in all_tags:
-        tags_file.write(" ".join(tags) + "\n")
+    for i in range(len(all_words)):
+        tags_file.write(" ".join(expand_tags(all_words[i], all_tags[i])) + '\n')

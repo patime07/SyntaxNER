@@ -18,3 +18,5 @@ conjunction_*.txt
 *_parsed_tagged_*.conllu
 
 *_parsed.conllu
+# pipeline outputs (run_pipeline.py)
+results/
