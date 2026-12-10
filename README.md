@@ -99,18 +99,22 @@ After a run, commit `results/` with a message saying what changed. `git diff res
 
 ## Results
 
-Percentage of connected entities, CATiB parser. Numbers in parentheses are non-connected entities.
+Percentage of connected entities for each parser model. Numbers in parentheses are non-connected entities.
 
-| Train (12,531) | Test (3,007) | All, >2 words (1,579) |
-| -------------- | ------------ | --------------------- |
-| 99.4 (77)      | 99.2 (25)    | 98.1 (30)             |
+| Parser | Train (12,531) | Test (3,007) | All, >2 words (1,579) |
+| ------ | -------------- | ------------ | --------------------- |
+| CATiB  | **99.4** (77)  | **99.2** (25) | **98.1** (30)        |
+| UD     | 97.8 (280)     | 97.8 (66)     | 93.0 (110)           |
+
+UD is lower because of how the parser attaches multi-word names. In CATiB, the words of a name hang on each other (رايس → كوندوليزا), so the name is connected. In the UD output, they hang side by side on the same outside word (كوندوليزا and رايس both → الوزيرة), so the name is split. This pattern causes 305 of the 346 UD failures (88%), and person names suffer most (177 PERS failures with UD vs 16 with CATiB). UD's guidelines attach names with `flat` to their first word, which would keep them connected, so the problem comes from the parser's output and not from UD itself.
 
 Entities longer than 2 words (whole corpus = train + test) compared with Jie & Lu (2019, Table 2):
 
-| Dataset                              | Connected |
-| ------------------------------------ | --------- |
-| CleanANERCorp, Arabic (this repo)    | 98.1%     |
-| OntoNotes 5.0, English               | 98.5%     |
-| OntoNotes 5.0, Chinese                               | 92.9%     |
-| SemEval 2010, Catalan                                | 100.0%    |
-| SemEval 2010, Spanish                                | 100.0%    |
+| Dataset                                    | Connected |
+| ------------------------------------------ | --------- |
+| CleanANERCorp, Arabic, CATiB (this repo)   | 98.1%     |
+| CleanANERCorp, Arabic, UD (this repo)      | 93.0%     |
+| OntoNotes 5.0, English                     | 98.5%     |
+| OntoNotes 5.0, Chinese                     | 92.9%     |
+| SemEval 2010, Catalan                      | 100.0%    |
+| SemEval 2010, Spanish                      | 100.0%    |

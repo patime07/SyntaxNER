@@ -1,0 +1,1 @@
+3007 entities | connected: 2941 = 97.8 %

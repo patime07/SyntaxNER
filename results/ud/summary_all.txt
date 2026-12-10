@@ -1,0 +1,1 @@
+entities longer than 2 words: 1579 | connected: 1469 = 93.0 %
