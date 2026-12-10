@@ -13,83 +13,110 @@
    camel_data -p morphology-db-msa-s31 /path/to/LDC2010L01.tgz
    ```
 
-## Run everything (recommended)
+## Project layout
 
-All settings are in `config.yaml`: the parser model (`catib` or `ud`), the corpus files, and the labeling schemes. Change a value, then run:
+```
+corpus/     input: CleanANERCorp, one "WORD TAG" per line, an empty line between sentences
+src/        the scripts
+outputs/    generated text, tags and parses (not in git, recreate with the scripts)
+results/    summaries and failure lists, one folder per parser (in git, to track results)
+```
+
+## How to run
+
+Run every command from the project root, with the venv active:
 
 ```bash
 source camel_parser/venv/bin/activate
-python run_pipeline.py
 ```
 
-This runs steps 1 to 4 below for train and test and for every scheme. Outputs go to `results/<parser model>/` (e.g. `results/ud/`), so runs with different parsers never overwrite each other. The printed results, with the date and the settings used, are saved in `results/<parser model>/summary.txt`.
+The commands below use the CATiB parser. For UD, replace `catib` with `ud` everywhere.
 
-Parsing is slow, so an existing `<split>_parsed.conllu` in the output folder is reused. Set `reparse: true` in `config.yaml` to parse again.
-
-## How to run step by step
-
-Each command step runs once for `train` and once for `test`.
-
-**Step 1: clean the text**
+### Step 1: corpus to text and tags
 
 ```bash
-python cleananercorp_to_text.py corpus/cleananercorp_train.txt train
-python cleananercorp_to_text.py corpus/cleananercorp_test.txt test
+python src/conll_to_text.py corpus/cleananercorp_train.txt train
+python src/conll_to_text.py corpus/cleananercorp_test.txt test
 ```
 
-This writes `train_text.txt` and `train_tags.txt`
+| Input | Output |
+| --- | --- |
+| `corpus/cleananercorp_train.txt` | `outputs/train_text.txt`: the words, one sentence per line, not cleaned |
+| | `outputs/train_tags.txt`: the NER tags, one per token the parser will produce |
 
-**Step 2: parse**
+The text is not cleaned here: the parser does its standard cleaning itself (`-f text`). When the parser splits a word, for example `(د` into `(` and `د`, the word's tag is given to every piece (`B-ORG`, `I-ORG`), so tags and parser tokens always match.
+
+### Step 2: parse
 
 ```bash
 cd camel_parser
-python text_to_conll_cli.py -f preprocessed_text -b calima-msa-s31 -d bert -m catib -i ../train_text.txt > ../train_parsed.conllu
-python text_to_conll_cli.py -f preprocessed_text -b calima-msa-s31 -d bert -m catib -i ../test_text.txt > ../test_parsed.conllu
+python text_to_conll_cli.py -f text -b calima-msa-s31 -d bert -m catib -i ../outputs/train_text.txt > ../outputs/catib/train_parsed.conllu
+python text_to_conll_cli.py -f text -b calima-msa-s31 -d bert -m catib -i ../outputs/test_text.txt > ../outputs/catib/test_parsed.conllu
 cd ..
 ```
 
-This writes `train_parsed.conllu` and `test_parsed.conllu`
+| Input | Output |
+| --- | --- |
+| `outputs/train_text.txt` | `outputs/catib/train_parsed.conllu`: one dependency tree per sentence |
 
-**Step 3: add the NER tags to the trees**
+### Step 3: add the NER tags to the trees
 
-Steps 3 and 4 take a second argument, the labeling scheme:
+The last argument is the labeling scheme, which decides the tag of a proclitic (a prefix such as و+ or ب+):
 
-- `copy`: every token copies its word's NER tag, so the و+ in وأوباما is `B-PERS`
-- `C`: a و+/ف+ on the first word of an entity gets the label `C` and is left out of the entity, so only أوباما is `B-PERS`. A conjunction inside an entity stays part of it.
-
-```bash
-python add_ner_column.py train copy
-python add_ner_column.py train C
-python add_ner_column.py test copy
-python add_ner_column.py test C
-```
-
-This writes `train_parsed_tagged_copy.conllu` and `train_parsed_tagged_C.conllu` (and the same for test). The 4th column holds `POS+TAG`, for example `PROP+B-LOC`, or `PRT+C` for a conjunction under the C scheme.
-
-**Step 4: analyze**
+- `copy`: every proclitic copies its word's tag, so the و+ in وأوباما is `B-PERS`
+- `C`: a conjunction (و+, ف+) on the first word of an entity gets the label `C` and is left out of the entity
+- `detach`: any proclitic (و+, ف+, ل+, ب+ ...) on a word that starts an entity gets `O` and is left out of the entity, so only أوباما is `B-PERS`. A proclitic inside an entity keeps the entity's tag, as in صندوق الإيداع والتدبير
 
 ```bash
-python analysis.py train copy
-python analysis.py train C
-python analysis.py test copy
-python analysis.py test C
+python src/add_ner_column.py catib train copy
+python src/add_ner_column.py catib train C
+python src/add_ner_column.py catib train detach
+python src/add_ner_column.py catib test copy
+python src/add_ner_column.py catib test C
+python src/add_ner_column.py catib test detach
 ```
 
-Prints how many entities are connected. It writes:
+| Input | Output |
+| --- | --- |
+| `outputs/train_tags.txt` and `outputs/catib/train_parsed.conllu` | `outputs/catib/train_parsed_tagged_<scheme>.conllu` |
 
-- `failures_train_copy.txt` (or `_C`): every entity that is not connected, with each token shown as `form(id->head relation)`
-- `conjunction_train.txt` (copy scheme only): the same entities, labeled `CONJ` (connected once the و+/ف+ is dropped) or `OTHER`
+The 4th column of the output holds `POS+TAG`, for example `PROP+B-LOC`.
 
-To compare with Jie & Lu (2019), run the analysis on entities longer than 2 words over the whole corpus (train + test):
+### Step 4: analyze
 
 ```bash
-python analysis.py all copy
-python analysis.py all C
+python src/analysis.py catib train copy
+python src/analysis.py catib train C
+python src/analysis.py catib train detach
+python src/analysis.py catib test copy
+python src/analysis.py catib test C
+python src/analysis.py catib test detach
 ```
 
-## Current results
+To compare with Jie & Lu (2019), analyze the entities longer than 2 words over the whole corpus (train + test):
 
-Percentage of connected entities under each conjunction scheme. Numbers in parentheses are non-connected entities.
+```bash
+python src/analysis.py catib all copy
+python src/analysis.py catib all C
+python src/analysis.py catib all detach
+```
+
+| Input | Output (in `results/catib/`) |
+| --- | --- |
+| `outputs/catib/train_parsed_tagged_<scheme>.conllu` | `summary_train_<scheme>.txt`: number of entities and % connected |
+| | `failures_train_<scheme>.txt`: every entity that is not connected, each token shown as `form(id->head relation)` |
+| | `conjunction_train.txt` (copy only): the failures labeled `CONJ` (connected once the و+/ف+ is dropped) or `OTHER` |
+| train and test files together (`all`) | `summary_all_<scheme>.txt`: % connected for entities longer than 2 words |
+
+### Tracking results
+
+After a run, commit `results/` with a message saying what changed. `git diff results/` then shows which numbers changed and which entities started or stopped failing.
+
+## Results
+
+These numbers come from the earlier version of the pipeline (dataset-specific cleaning, `-f preprocessed_text`, CATiB parser). They will be updated after the rerun with the standard preprocessing and the `detach` scheme.
+
+Percentage of connected entities. Numbers in parentheses are non-connected entities.
 
 | Scheme                       | Train (12,534)      | Test (3,009)        | All (15,543)        | All, >2 words (1,565) |
 | ---------------------------- | ------------------- | ------------------- | ------------------- | --------------------- |
@@ -99,7 +126,7 @@ Percentage of connected entities under each conjunction scheme. Numbers in paren
 
 - **Copy:** each conjunction clitic keeps its word's tag.
 - **C, all conjunctions:** every و+/ف+ in an entity is labeled `C`. This lowers the results, because removing the conjunction from inside a name splits the entity.
-- **C, first word only:** the scheme used by `add_ner_column.py` (`C` argument). It fixes all 55 train and 12 test conjunction failures.
+- **C, first word only:** the `C` scheme. It fixes all 55 train and 12 test conjunction failures.
 
 Under copy, 55 of the 125 train failures (44%) and 12 of the 34 test failures (35%) come from conjunctions (`conjunction_*.txt`).
 

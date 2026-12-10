@@ -32,6 +32,20 @@ def is_conjunction(columns):
             return True
     return False
 
+
+# does word number i start an entity? => used for scheme "detach"
+# yes for B-, and for an I- that doesn't continue the previous word (annotation error)
+def starts_entity(tags, i):
+    tag = tags[i]
+    if tag.startswith("B-"):
+        return True
+    if tag.startswith("I-"):
+        if i == 0:
+            return True                         # I- at the start of the sentence
+        return tags[i - 1][2:] != tag[2:]       # previous word is O or another type
+    return False
+
+
 # NER tag of its word at the end of every token row of one sentence.
 def tag_sentence(sentence_block, tags, scheme): #we add a scheme to decide on whether to include the conjunctions or exclude them NER tagging
 
@@ -57,19 +71,24 @@ def tag_sentence(sentence_block, tags, scheme): #we add a scheme to decide on wh
             #tag a conjunction as C
             if scheme == "C" and is_conjunction(columns) and tag.startswith("B-"): #both entities inside and at the beginning of the entity
                 tag = "C"
+            # any proclitic (و+ ف+ ل+ ب+ ...) on a word that starts an entity -> O
+            if scheme == "detach" and starts_entity(tags, word_number + 1):
+                tag = "O"
         columns[3] = columns[3] + "+" + tag   
         output_lines.append("\t".join(columns))
 
     return "\n".join(output_lines)
 
 
-name = sys.argv[1] #pass train or test
-scheme = sys.argv[2] #pass C or not
+if __name__ == "__main__":
+    parser = sys.argv[1] # catib or ud
+    name = sys.argv[2] # train or test
+    scheme = sys.argv[3]   # copy or C
+    folder = "outputs/" + parser + "/"
 
-all_tags = read_tags(name + "_tags.txt")
-sentence_blocks = read_conll_sentences(name + "_parsed.conllu")
+    all_tags = read_tags("outputs/" + name + "_tags.txt")
+    sentence_blocks = read_conll_sentences(folder + name + "_parsed.conllu")
 
-# empty line between sentences
-with open(name + "_parsed_tagged_" + scheme + ".conllu", "w", encoding="utf-8") as output_file:
-    for i in range(len(sentence_blocks)):
-        output_file.write(tag_sentence(sentence_blocks[i], all_tags[i], scheme) + "\n\n")
+    with open(folder + name + "_parsed_tagged_" + scheme + ".conllu", "w", encoding="utf-8") as output_file:
+        for i in range(len(sentence_blocks)):
+            output_file.write(tag_sentence(sentence_blocks[i], all_tags[i], scheme) + "\n\n")

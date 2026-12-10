@@ -8,15 +8,5 @@ camel_parser/
 __pycache__/
 .DS_Store
 
-# generated outputs - recreate with the scripts
-*_text.txt
-*_tags.txt
-failures_*.txt
-conjunction_*.txt
-
-# updated for the "C" scheme
-*_parsed_tagged_*.conllu
-
-*_parsed.conllu
-# pipeline outputs (run_pipeline.py)
-results/
+# generated files - recreate with the scripts
+outputs/

@@ -47,13 +47,16 @@ def expand_tags(words,tags):
                 new_tags.append(tags[i])
     return new_tags
 
+if __name__ == "__main__":
+    corpus_path = sys.argv[1]   # e.g. corpus/cleananercorp_train.txt
+    name = sys.argv[2]          # train or test
 
-all_words, all_tags = read_corpus(sys.argv[1])
+    all_words, all_tags = read_corpus(corpus_path)
 
-with open(sys.argv[2] + "_text.txt", "w", encoding="utf-8") as text_file:
-    for words in all_words:
-        text_file.write(" ".join(words) + "\n")
+    with open("outputs/" + name + "_text.txt", "w", encoding="utf-8") as text_file:
+        for words in all_words:
+            text_file.write(" ".join(words) + "\n")
 
-with open(sys.argv[2] + "_tags.txt", "w", encoding="utf-8") as tags_file:
-    for i in range(len(all_words)):
-        tags_file.write(" ".join(expand_tags(all_words[i], all_tags[i])) + '\n')
+    with open("outputs/" + name + "_tags.txt", "w", encoding="utf-8") as tags_file:
+        for i in range(len(all_words)):
+            tags_file.write(" ".join(expand_tags(all_words[i], all_tags[i])) + '\n')

@@ -86,8 +86,8 @@ def get_token_ids(entity): #will take one dictionnary from the find_entities(tok
     token_ids = []
     for word in entity["words"]:
         for token in word:
-            if token["tag"] == "C":
-                continue # skip the "C" entities as they are not part of the entity
+            if token["tag"] == "C" or token["tag"] == "O":
+                continue # skip the "C" entities as they are not part of the entity or detached proclitics are not part of the entity
             token_ids.append(token["id"])
     return token_ids
 
@@ -122,8 +122,7 @@ def long_entities_analysis(all_sentences):
             total = total + 1
             if is_connected(tokens, get_token_ids(entity)):
                 connected = connected + 1
-    print("Entities longer than 2 words:", total)
-    print("connected:", connected, "=", round(100 * connected / total, 1), "%")
+    return f"entities longer than 2 words: {total} | connected: {connected} = {round(100 * connected / total, 1)} %"
 
 # count how many entities pass each check, print the rates + 
 # save the entities that are NOT connected to file.
@@ -146,15 +145,14 @@ def analysis(all_sentences, output_path):
                         # e.g. أوباما(5->4 OBJ)
                         parts.append(f"{token['form']}({token['id']}->{token['head']} {token['relation']})")
                 failures_file.write(f"sentence {sentence_number + 1} | {entity['type']} | {' '.join(parts)}\n")
-    print(total, " entities")
-    print("connected: ", connected, "=", round(100 * connected / total, 1), "%")
     failures_file.close()
+    return f"{total} entities | connected: {connected} = {round(100 * connected / total, 1)} %"
 
 # failed cases = conjunction failures CONJ vs OTHER
-def conjunction_analysis(all_sentences, name):
+def conjunction_analysis(all_sentences, output_path):
     conj = 0
     other = 0
-    with open("conjunction_" + name + ".txt", "w", encoding="utf-8") as output_file:
+    with open(output_path, "w", encoding="utf-8") as output_file:
         for sentence_number in range(len(all_sentences)):
             tokens = all_sentences[sentence_number]
             for entity in find_entities(tokens):
@@ -175,17 +173,28 @@ def conjunction_analysis(all_sentences, name):
                     for token in word:
                         forms.append(token["form"])
                 output_file.write(f"{label}\tsentence {sentence_number + 1}\t{entity['type']}\t{' '.join(forms)}\n")
-    print("CONJ: ", conj, "vs OTHER: ", other, "CONJ % is :", round(conj/(conj+other) * 100,1), "%")
+        return f"CONJ: {conj} vs OTHER: {other} | CONJ = {round(100 * conj / (conj + other), 1)} %"
 
-# from terminal: python analysis.py train copy (or train C, all copy, all C)
-name = sys.argv[1]
-scheme = sys.argv[2]
 
-if name == "all":
-    all_sentences = read_tagged_sentences("train_parsed_tagged_" + scheme + ".conllu") + read_tagged_sentences("test_parsed_tagged_" + scheme + ".conllu")
-    long_entities_analysis(all_sentences)
-else:
-    sentences = read_tagged_sentences(name + "_parsed_tagged_" + scheme + ".conllu")
-    analysis(sentences, "failures_" + name + "_" + scheme + ".txt")
-    if scheme == "copy":
-        conjunction_analysis(sentences, name)
+if __name__ == "__main__":
+    parser = sys.argv[1]   # catib or ud
+    name = sys.argv[2]     # train, test or all
+    scheme = sys.argv[3]   # copy or C
+    inputs = "outputs/" + parser + "/"
+    results = "results/" + parser + "/"
+
+    summary_lines = []   # saves teh results for a run
+
+    if name == "all":
+        all_sentences = read_tagged_sentences(inputs + "train_parsed_tagged_" + scheme + ".conllu") + read_tagged_sentences(inputs + "test_parsed_tagged_" + scheme + ".conllu")
+        summary_lines.append(long_entities_analysis(all_sentences))
+    else:
+        sentences = read_tagged_sentences(inputs + name + "_parsed_tagged_" + scheme + ".conllu")
+        summary_lines.append(analysis(sentences, results + "failures_" + name + "_" + scheme + ".txt"))
+        if scheme == "copy":
+            summary_lines.append(conjunction_analysis(sentences, results + "conjunction_" + name + ".txt"))
+
+    with open(results + "summary_" + name + "_" + scheme + ".txt", "w", encoding="utf-8") as summary_file:
+        for line in summary_lines:
+            print(line)
+            summary_file.write(line + "\n")
