@@ -61,52 +61,37 @@ cd ..
 
 ### Step 3: add the NER tags to the trees
 
-The last argument is the labeling scheme, which decides the tag of a proclitic (a prefix such as و+ or ب+):
-
-- `copy`: every proclitic copies its word's tag, so the و+ in وأوباما is `B-PERS`
-- `C`: a conjunction (و+, ف+) on the first word of an entity gets the label `C` and is left out of the entity
-- `detach`: any proclitic (و+, ف+, ل+, ب+ ...) on a word that starts an entity gets `O` and is left out of the entity, so only أوباما is `B-PERS`. A proclitic inside an entity keeps the entity's tag, as in صندوق الإيداع والتدبير
+Each token gets the NER tag of its word, with one rule for proclitics (prefixes such as و+, ف+, ل+, ب+): a proclitic on a word that starts an entity is detached and gets `O`, so in وأوباما only أوباما is `B-PERS`. A proclitic inside an entity keeps the entity's tag, as in صندوق الإيداع والتدبير.
 
 ```bash
-python src/add_ner_column.py catib train copy
-python src/add_ner_column.py catib train C
-python src/add_ner_column.py catib train detach
-python src/add_ner_column.py catib test copy
-python src/add_ner_column.py catib test C
-python src/add_ner_column.py catib test detach
+python src/add_ner_column.py catib train
+python src/add_ner_column.py catib test
 ```
 
 | Input | Output |
 | --- | --- |
-| `outputs/train_tags.txt` and `outputs/catib/train_parsed.conllu` | `outputs/catib/train_parsed_tagged_<scheme>.conllu` |
+| `outputs/train_tags.txt` and `outputs/catib/train_parsed.conllu` | `outputs/catib/train_parsed_tagged.conllu` |
 
 The 4th column of the output holds `POS+TAG`, for example `PROP+B-LOC`.
 
 ### Step 4: analyze
 
 ```bash
-python src/analysis.py catib train copy
-python src/analysis.py catib train C
-python src/analysis.py catib train detach
-python src/analysis.py catib test copy
-python src/analysis.py catib test C
-python src/analysis.py catib test detach
+python src/analysis.py catib train
+python src/analysis.py catib test
 ```
 
 To compare with Jie & Lu (2019), analyze the entities longer than 2 words over the whole corpus (train + test):
 
 ```bash
-python src/analysis.py catib all copy
-python src/analysis.py catib all C
-python src/analysis.py catib all detach
+python src/analysis.py catib all
 ```
 
 | Input | Output (in `results/catib/`) |
 | --- | --- |
-| `outputs/catib/train_parsed_tagged_<scheme>.conllu` | `summary_train_<scheme>.txt`: number of entities and % connected |
-| | `failures_train_<scheme>.txt`: every entity that is not connected, each token shown as `form(id->head relation)` |
-| | `conjunction_train.txt` (copy only): the failures labeled `CONJ` (connected once the و+/ف+ is dropped) or `OTHER` |
-| train and test files together (`all`) | `summary_all_<scheme>.txt`: % connected for entities longer than 2 words |
+| `outputs/catib/train_parsed_tagged.conllu` | `summary_train.txt`: number of entities and % connected |
+| | `failures_train.txt`: every entity that is not connected, each token shown as `form(id->head relation)` |
+| train and test files together (`all`) | `summary_all.txt`: % connected for entities longer than 2 words |
 
 ### Tracking results
 
@@ -114,29 +99,18 @@ After a run, commit `results/` with a message saying what changed. `git diff res
 
 ## Results
 
-These numbers come from the earlier version of the pipeline (dataset-specific cleaning, `-f preprocessed_text`, CATiB parser). They will be updated after the rerun with the standard preprocessing and the `detach` scheme.
+Percentage of connected entities, CATiB parser. Numbers in parentheses are non-connected entities.
 
-Percentage of connected entities. Numbers in parentheses are non-connected entities.
-
-| Scheme                       | Train (12,534)      | Test (3,009)        | All (15,543)        | All, >2 words (1,565) |
-| ---------------------------- | ------------------- | ------------------- | ------------------- | --------------------- |
-| Copy                         | 99.0 (125)          | 98.9 (34)           | 99.0 (159)          | 97.6                  |
-| C, all conjunctions          | 98.8 (153)          | 98.7 (40)           | 98.8 (193)          | 93.6                  |
-| **C, first word only** | **99.4** (70) | **99.3** (22) | **99.4** (92) | **98.1**        |
-
-- **Copy:** each conjunction clitic keeps its word's tag.
-- **C, all conjunctions:** every و+/ف+ in an entity is labeled `C`. This lowers the results, because removing the conjunction from inside a name splits the entity.
-- **C, first word only:** the `C` scheme. It fixes all 55 train and 12 test conjunction failures.
-
-Under copy, 55 of the 125 train failures (44%) and 12 of the 34 test failures (35%) come from conjunctions (`conjunction_*.txt`).
+| Train (12,531) | Test (3,007) | All, >2 words (1,579) |
+| -------------- | ------------ | --------------------- |
+| 99.4 (77)      | 99.2 (25)    | 98.1 (30)             |
 
 Entities longer than 2 words (whole corpus = train + test) compared with Jie & Lu (2019, Table 2):
 
-| Dataset                                              | Connected |
-| ---------------------------------------------------- | --------- |
-| CleanANERCorp, Arabic, C first word only (this repo) | 98.1%     |
-| CleanANERCorp, Arabic, copy (this repo)              | 97.6%     |
-| OntoNotes 5.0, English                               | 98.5%     |
+| Dataset                              | Connected |
+| ------------------------------------ | --------- |
+| CleanANERCorp, Arabic (this repo)    | 98.1%     |
+| OntoNotes 5.0, English               | 98.5%     |
 | OntoNotes 5.0, Chinese                               | 92.9%     |
 | SemEval 2010, Catalan                                | 100.0%    |
 | SemEval 2010, Spanish                                | 100.0%    |
